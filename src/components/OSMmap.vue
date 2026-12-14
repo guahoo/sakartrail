@@ -1,6 +1,6 @@
 <template>
   <div class="map-container">
-    <div id="map"></div>
+   <div id="map" :class="`layer-${activeLayer}`"></div>
 
     <!-- Loading Overlay -->
     <div v-if="isLoading" class="loading-pill">
@@ -912,6 +912,15 @@ ${track.points
 
 .map-container .leaflet-container {
   font-family: inherit;
+}
+#map.layer-light .leaflet-tile-pane {
+  filter: saturate(0.45) contrast(0.92) brightness(1.03);
+  transition: filter 0.25s ease;
+}
+
+#map.layer-topo .leaflet-tile-pane {
+  filter: saturate(0.75) contrast(0.95);
+  transition: filter 0.25s ease;
 }
 </style>
 
