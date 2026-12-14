@@ -1,5 +1,5 @@
 {
-  "name": "sakartrailo",
+  "name": "sakartrail",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -24,5 +24,5 @@
     "vite": "^6.2.1",
     "vite-plugin-vue-devtools": "^7.7.2"
   },
-  "homepage": "https://guahoo.github.io/sakartrailo"
+  "homepage": "https://guahoo.github.io/sakartrail"
 }

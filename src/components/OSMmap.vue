@@ -34,7 +34,7 @@
         <div class="sidebar-header">
           <div class="brand-row">
             <div>
-              <h1 class="brand-title">Sakartrailo</h1>
+              <h1 class="brand-title">Sakartrail</h1>
               <p class="brand-subtitle">Hiking & Trail Map of Georgia</p>
             </div>
             <span class="trail-count">{{ filteredTrails.length }} trails</span>
@@ -863,7 +863,7 @@ function downloadGpxGroup(
   tracks: { name: string; points: ([number, number] | [number, number, number])[] }[]
 ) {
   const gpxHeader = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Sakartrailo" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Sakartrail" xmlns="http://www.topografix.com/GPX/1/1">
   <trk><name>${trackName}</name>`;
 
   const gpxSegments = tracks
