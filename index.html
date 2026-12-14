@@ -1,23 +1,79 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sakartrailo</title>
+    <title>Sakartrailo — Hiking Tracks & GPX Trails in Georgia (Sakartvelo)</title>
+    <meta
+      name="description"
+      content="Interactive map of hiking tracks and GPX trails in Georgia (Sakartvelo): Tbilisi, Mtatsminda, Kojori, Kabeni, and surrounding mountains. Filter by distance, check trail markings, and download free GPX routes."
+    />
+    <meta
+      name="keywords"
+      content="tracks in georgia, hiking trails georgia, gpx tracks tbilisi, sakartvelo hiking map, mtatsminda kojori trail, georgia trekking gpx"
+    />
+    <link rel="canonical" href="https://guahoo.github.io/sakartrailo/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sakartrailo" />
+    <meta property="og:title" content="Sakartrailo — Hiking Tracks & GPX Trails in Georgia" />
+    <meta
+      property="og:description"
+      content="Explore marked hiking tracks in Georgia (Sakartvelo) and download free GPX routes for your next hike."
+    />
+    <meta property="og:url" content="https://guahoo.github.io/sakartrailo/" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sakartrailo — Hiking Tracks & GPX Trails in Georgia" />
+    <meta
+      name="twitter:description"
+      content="Interactive map of hiking tracks and GPX trails in Georgia (Sakartvelo). Filter routes and download free GPX files."
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sakartrailo",
+        "url": "https://guahoo.github.io/sakartrailo/",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "en",
+        "description": "Interactive map of hiking tracks and GPX trails in Georgia (Sakartvelo), including Tbilisi, Mtatsminda, Kojori, and Tbilisi National Park.",
+        "spatialCoverage": {
+          "@type": "Country",
+          "name": "Georgia"
+        },
+        "isAccessibleForFree": true
+      }
+    </script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-B10HX0C219"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-B10HX0C219');
-</script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-B10HX0C219');
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <h1>Sakartrailo — Hiking Tracks & GPX Trails in Georgia (Sakartvelo)</h1>
+      <p>
+        Interactive map of marked hiking trails in Georgia, featuring routes around Tbilisi,
+        Mtatsminda, Kojori, Kabeni Monastery, Kaklebi, and Tbilisi National Park. Enable
+        JavaScript to explore routes and download GPX tracks.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
