@@ -18,7 +18,17 @@
     </button>
 
     <!-- Floating Sidebar -->
-    <aside class="sidebar" :class="{ collapsed: isSidebarCollapsed }">
+    <aside
+      class="sidebar"
+      :class="{ collapsed: isSidebarCollapsed }"
+      :style="dragOffsetY > 0 ? { transform: `translateY(${dragOffsetY}px)`, transition: 'none' } : undefined"
+      @touchstart="onSheetTouchStart"
+      @touchmove="onSheetTouchMove"
+      @touchend="onSheetTouchEnd"
+      @touchcancel="onSheetTouchEnd"
+    >
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+
       <!-- LIST MODE -->
       <template v-if="!selectedTrail">
         <div class="sidebar-header">
@@ -107,7 +117,7 @@
 
       <!-- DETAIL MODE -->
       <template v-else>
-        <div class="detail-view">
+        <div ref="detailViewRef" class="detail-view">
           <div class="detail-topbar">
             <button class="back-btn" @click="clearSelection">← All trails</button>
             <span v-if="selectedTrail.markerLabel" class="marking-badge">
@@ -126,21 +136,17 @@
             {{ selectedTrail.description }}
           </p>
 
-          <div class="kpi-grid">
+          <div class="kpi-grid" :class="{ 'three-cols': selectedTrail.elevationGain === null }">
             <div class="kpi-box">
               <span class="kpi-val">{{ selectedTrail.distance.toFixed(2) }} km</span>
               <span class="kpi-lbl">Distance</span>
             </div>
-            <div class="kpi-box">
-              <span class="kpi-val">
-                {{ selectedTrail.elevationGain !== null ? `↑ ${selectedTrail.elevationGain} m` : '—' }}
-              </span>
+            <div v-if="selectedTrail.elevationGain !== null" class="kpi-box">
+              <span class="kpi-val">↑ {{ selectedTrail.elevationGain }} m</span>
               <span class="kpi-lbl">Elev. Gain</span>
             </div>
             <div class="kpi-box">
-              <span class="kpi-val">
-                ~{{ estimateTime(selectedTrail.distance, selectedTrail.elevationGain) }}
-              </span>
+              <span class="kpi-val">~{{ estimateTime(selectedTrail.distance, selectedTrail.elevationGain) }}</span>
               <span class="kpi-lbl">Est. Time</span>
             </div>
             <div class="kpi-box">
@@ -378,6 +384,43 @@ export default defineComponent({
       } as L.TileLayerOptions);
     };
 
+    const detailViewRef = ref<HTMLElement | null>(null);
+    const dragOffsetY = ref(0);
+    let touchStartY = 0;
+    let canDragSheet = false;
+
+    const onSheetTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth > 768 || !selectedTrail.value) return;
+      const target = e.target as HTMLElement;
+      const isHandle = Boolean(target.closest('.sheet-handle, .detail-topbar'));
+      const isScrolledToTop = (detailViewRef.value?.scrollTop ?? 0) <= 0;
+
+      if (isHandle || isScrolledToTop) {
+        touchStartY = e.touches[0].clientY;
+        canDragSheet = true;
+      }
+    };
+
+    const onSheetTouchMove = (e: TouchEvent) => {
+      if (!canDragSheet) return;
+      const delta = e.touches[0].clientY - touchStartY;
+      if (delta > 0) {
+        if (e.cancelable) e.preventDefault();
+        dragOffsetY.value = delta;
+      } else {
+        dragOffsetY.value = 0;
+      }
+    };
+
+    const onSheetTouchEnd = () => {
+      if (!canDragSheet) return;
+      canDragSheet = false;
+      if (dragOffsetY.value > 60) {
+        clearSelection();
+      }
+      dragOffsetY.value = 0;
+    };
+
     const switchBaseLayer = (id: LayerId) => {
       if (!map || activeLayer.value === id) return;
       if (currentBaseLayer) {
@@ -469,7 +512,7 @@ export default defineComponent({
     };
 
     const estimateTime = (distKm: number, gainM: number | null): string => {
-      const hours = distKm / 4.2 + (gainM ? gainM / 600 : 0);
+      const hours = distKm / 2.5 + (gainM ? gainM / 600 : 0);
       const totalMins = Math.max(15, Math.round((hours * 60) / 15) * 15);
       const h = Math.floor(totalMins / 60);
       const m = totalMins % 60;
@@ -775,6 +818,8 @@ export default defineComponent({
       hoverPoint,
       elevationLinePath,
       elevationAreaPath,
+      detailViewRef,
+      dragOffsetY,
       switchBaseLayer,
       resetFilters,
       highlightGroup,
@@ -790,6 +835,9 @@ export default defineComponent({
       zoomIn,
       zoomOut,
       locateUser,
+      onSheetTouchStart,
+      onSheetTouchMove,
+      onSheetTouchEnd,
     };
   },
 });
@@ -918,6 +966,10 @@ ${track.points
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
   overflow: hidden;
   transition: transform 0.25s ease;
+}
+
+.sheet-handle {
+  display: none;
 }
 
 .sidebar-header {
@@ -1162,6 +1214,10 @@ ${track.points
   gap: 8px;
 }
 
+.kpi-grid.three-cols {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .kpi-box {
   padding: 10px 12px;
   border-radius: 12px;
@@ -1379,6 +1435,29 @@ ${track.points
     font-weight: 600;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     cursor: pointer;
+  }
+
+  .sheet-handle {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+
+  .sheet-handle span {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd5e1;
+  }
+
+  .detail-topbar {
+    touch-action: none;
+  }
+
+  .detail-view {
+    overscroll-behavior-y: contain;
   }
 }
 </style>
