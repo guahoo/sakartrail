@@ -8,6 +8,7 @@
       "esModuleInterop": true,
       "skipLibCheck": true,
       "forceConsistentCasingInFileNames": true,
-      "types": ["leaflet"]
+      "types": ["leaflet"],
+      "noUncheckedSideEffectImports": false
     }
   }
