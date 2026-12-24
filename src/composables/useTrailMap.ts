@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 import type { GroupedTrail, LayerId, TrackFeature } from '../types/trails';
 import { downsample, haversineKm, markerFromLabel } from '../utils/trails';
 
-export const useTrailMap = () => {
+export const useTrailMap = (onTrailSelected?: () => void) => {
   const isLoading = ref(true);
   const trails = ref<GroupedTrail[]>([]);
   const selectedTrail = ref<GroupedTrail | null>(null);
@@ -56,6 +56,7 @@ export const useTrailMap = () => {
 
   const selectTrail = (trail: GroupedTrail) => {
     selectedTrail.value = trail;
+    onTrailSelected?.();
     applyMapStyles(trail.groupId);
     const polylines = groupPolylines.get(trail.groupId);
     if (map && polylines?.length) {

@@ -10,16 +10,18 @@ import TrailDetail from './TrailDetail.vue';
 import MapControls from './MapControls.vue';
 
 const baseUrl = import.meta.env.BASE_URL;
+const isSidebarCollapsed = ref(false);
 const {
   isLoading, trails, selectedTrail, activeLayer, selectTrail, clearSelection,
   highlightGroup, resetHoverHighlight, switchBaseLayer, zoomIn, zoomOut, locateUser,
   elevationHover, clearElevationHover,
-} = useTrailMap();
+} = useTrailMap(() => {
+  isSidebarCollapsed.value = false;
+});
 
 const searchQuery = ref('');
 const distanceFilter = ref<'all' | 'short' | 'medium' | 'long'>('all');
 const markerFilter = ref<'all' | 'yellow' | 'red' | 'blue'>('all');
-const isSidebarCollapsed = ref(false);
 const copiedShare = ref(false);
 const detailViewRef = ref<InstanceType<typeof TrailDetail> | null>(null);
 const dragOffsetY = ref(0);
