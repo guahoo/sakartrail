@@ -9,6 +9,7 @@ import TrailList from './TrailList.vue';
 import TrailDetail from './TrailDetail.vue';
 import MapControls from './MapControls.vue';
 
+const baseUrl = import.meta.env.BASE_URL;
 const {
   isLoading, trails, selectedTrail, activeLayer, selectTrail, clearSelection,
   highlightGroup, resetHoverHighlight, switchBaseLayer, zoomIn, zoomOut, locateUser,
@@ -24,6 +25,8 @@ const detailViewRef = ref<InstanceType<typeof TrailDetail> | null>(null);
 const dragOffsetY = ref(0);
 let touchStartY = 0;
 let canDragSheet = false;
+
+
 
 const distanceFilters = [
   { value: 'all', label: 'All distances' }, { value: 'short', label: '< 5 km' },
@@ -119,15 +122,21 @@ const onSheetTouchEnd = () => {
   <div class="map-container">
     <div id="map" :class="`layer-${activeLayer}`"></div>
     <div v-if="isLoading" class="loading-pill"><span class="spinner"></span><span>Loading trails...</span></div>
-    <button class="mobile-toggle-btn" @click="isSidebarCollapsed = !isSidebarCollapsed"
-      :aria-label="isSidebarCollapsed ? 'Show trails' : 'Hide trails'">
-      {{ isSidebarCollapsed ? `Show trails (${filteredTrails.length})` : 'Show map' }}
+    <button v-if="isSidebarCollapsed" class="sidebar-toggle-btn" @click="isSidebarCollapsed = false"
+      :aria-label="`Show trails (${filteredTrails.length})`">
+      Show trails ({{ filteredTrails.length }})
     </button>
 
     <aside class="sidebar" :class="{ collapsed: isSidebarCollapsed }"
       :style="dragOffsetY > 0 ? { transform: `translateY(${dragOffsetY}px)`, transition: 'none' } : undefined"
       @touchstart="onSheetTouchStart" @touchmove="onSheetTouchMove" @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd">
-      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <div class="sheet-handle">
+        <span aria-hidden="true"></span>
+        <button class="sheet-collapse-btn" type="button" aria-label="Hide trails"
+          @click="isSidebarCollapsed = true">
+          <img :src="`${baseUrl}sheet_collapse.png`" alt="" />
+        </button>
+      </div>
       <TrailList v-if="!selectedTrail" :trails="filteredTrails" :is-loading="isLoading"
         @select="selectTrail" @highlight="highlightGroup" @reset-highlight="resetHoverHighlight" @reset-filters="resetFilters">
         <template #filters>

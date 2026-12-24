@@ -42,18 +42,22 @@ const onMouseMove = (event: MouseEvent) => {
   <div class="detail-view">
     <div class="detail-topbar">
       <button class="back-btn" @click="$emit('back')">← All trails</button>
-      <span v-if="trail.markerLabel" class="marking-badge">
-        <img v-if="trail.markerIconUrl" :src="trail.markerIconUrl" :alt="trail.markerLabel" class="marker-svg" />
-        {{ trail.markerLabel }}
-      </span>
     </div>
     <h2 class="detail-title">{{ trail.name }}</h2>
     <p v-if="trail.description" class="detail-desc">{{ trail.description }}</p>
     <div class="kpi-grid" :class="{ 'three-cols': trail.elevationGain === null }">
       <div class="kpi-box"><span class="kpi-val">{{ trail.distance.toFixed(2) }} km</span><span class="kpi-lbl">Distance</span></div>
       <div v-if="trail.elevationGain !== null" class="kpi-box"><span class="kpi-val">↑ {{ trail.elevationGain }} m</span><span class="kpi-lbl">Elev. Gain</span></div>
+      <div v-if="trail.elevationLoss !== null" class="kpi-box"><span class="kpi-val">↓ {{ Math.round(trail.elevationLoss) }} m</span><span class="kpi-lbl">Elev. Loss</span></div>
       <div class="kpi-box"><span class="kpi-val">~{{ estimateTime(trail.distance, trail.elevationGain) }}</span><span class="kpi-lbl">Est. Time</span></div>
       <div class="kpi-box"><span class="kpi-val">{{ getDifficulty(trail.distance, trail.elevationGain) }}</span><span class="kpi-lbl">Difficulty</span></div>
+      <div v-if="trail.markerLabel" class="kpi-box marking-kpi">
+        <span class="kpi-val marking-kpi-value">
+          <img v-if="trail.markerIconUrl" :src="trail.markerIconUrl" :alt="trail.markerLabel" class="marker-svg" />
+          {{ trail.markerLabel }}
+        </span>
+        <span class="kpi-lbl">Marking</span>
+      </div>
     </div>
 
     <div v-if="trail.elevationProfile.length > 1" class="elevation-card">

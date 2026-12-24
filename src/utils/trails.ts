@@ -49,12 +49,26 @@ export const estimateTime = (distKm: number, gainM: number | null): string => {
   return minutesPart === 0 ? `${hoursPart}h` : `${hoursPart}h ${minutesPart}m`;
 };
 
-export const getDifficulty = (distKm: number, gainM: number | null): string => {
-  const score = distKm + (gainM ? gainM / 100 : 0);
-  if (score < 8) return 'Easy';
-  if (score < 18) return 'Moderate';
-  return 'Hard';
+export type DifficultyLevel = 'easy' | 'moderate' | 'hard';
+
+export const getDifficulty = (
+  distKm: number,
+  gainM: number | null
+): DifficultyLevel => {
+  const safeDist = Math.max(0, distKm);
+  const safeGain = gainM !== null && gainM > 0 ? gainM : 0;
+
+  if (safeDist > 20 || safeGain > 1000) {
+    return 'hard';
+  }
+
+  if (safeDist >= 10 || safeGain >= 500) {
+    return 'moderate';
+  }
+
+  return 'easy';
 };
+
 
 export const downloadGpxGroup = (
   trackName: string,

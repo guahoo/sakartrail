@@ -27,8 +27,13 @@ export interface GroupedTrail {
   startPoint: [number, number] | null;
   elevationProfile: ElevationSample[];
   elevationGain: number | null;
+  elevationLoss: number | null;
   minEle: number | null;
   maxEle: number | null;
+}
+
+export interface TrackInfo {
+  elevation_loss_m?: number;
 }
 
 export interface TrackProperties {
@@ -39,6 +44,8 @@ export interface TrackProperties {
   label: string;
   distance: number;
   color: string;
+  elevation_loss_m?: number;
+  track_info?: TrackInfo;
 }
 
 export interface TrackFeature {

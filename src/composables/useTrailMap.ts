@@ -175,13 +175,15 @@ export const useTrailMap = () => {
       const properties = feature.properties;
       const groupId = properties.groupId;
       const marker = markerFromLabel(properties.label ?? '', baseUrl);
+      const elevationLoss = properties.track_info?.elevation_loss_m ?? properties.elevation_loss_m ?? null;
       const firstPoint = segments[0][0];
       if (!groupedMap.has(groupId)) {
         groupedMap.set(groupId, {
           groupId, name: properties.name || 'Unnamed Trail', description: properties.description || '',
           distance: properties.distance || 0, color: properties.color || '#2563eb',
           ...marker, segments: [], startPoint: [firstPoint[1], firstPoint[0]],
-          elevationProfile: [], elevationGain: null, minEle: null, maxEle: null,
+          elevationProfile: [], elevationGain: null, elevationLoss,
+          minEle: null, maxEle: null,
         });
       }
       const trail = groupedMap.get(groupId)!;
@@ -193,11 +195,12 @@ export const useTrailMap = () => {
           : [coordinate[1], coordinate[0]] as [number, number]);
         trail.segments.push({ name: properties.name, points });
         const latLngPoints = points.map(([lat, lon]) => [lat, lon] as [number, number]);
-        const hitbox = L.polyline(latLngPoints, { color: '#000', weight: 20, opacity: 0, interactive: true }).addTo(map!);
+        const hitbox = L.polyline(latLngPoints, { color: '#000', weight: 72, opacity: 0, interactive: true, className: 'trail-hitbox' }).addTo(map!);
         if (!groupPolylines.has(groupId)) groupPolylines.set(groupId, []);
         groupPolylines.get(groupId)!.push(L.polyline(latLngPoints, { color: trail.color, weight: 3.5, opacity: 0.95 }).addTo(map!));
         hitbox.on('click', () => {
           const target = trails.value.find((item) => item.groupId === groupId);
+          console.log('Trail clicked:', target?.name);
           if (target) selectTrail(target);
         });
       });
@@ -226,6 +229,18 @@ export const useTrailMap = () => {
       trail.elevationGain = Math.round(gain);
       trail.minEle = Math.round(minElevation);
       trail.maxEle = Math.round(maxElevation);
+    });
+
+    groupedMap.forEach((trail) => {
+      if (!trail.startPoint) return;
+      L.circleMarker(trail.startPoint, {
+        radius: 7,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: trail.color,
+        fillOpacity: 1,
+        className: 'trail-start-marker',
+      }).addTo(map!).bindTooltip(trail.name, { direction: 'top', offset: [0, -8] }).on('click', () => selectTrail(trail));
     });
 
     trails.value = Array.from(groupedMap.values());
